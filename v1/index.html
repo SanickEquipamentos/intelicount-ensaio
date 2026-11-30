@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1E3A2E">
+<title>InteliCount Ensaio Sementes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: instrumento de bancada da Sanick mostrado a um cliente técnico
+   IDEA painel de instrumento com a identidade Sanick: placa branca com a logo, campos em verde Sanick
+   PICTURE histograma do intervalo com as faixas ISO, resultado do ensaio em quatro leituras grandes
+   COLOUR branco, verde escuro #1E3A2E, verde #578673, vermelho #C23226 (marca e múltiplos), âmbar só para falhas
+   TYPE Barlow 600/700 + Inter
+   LAYOUT laptop: resultados e gráfico à esquerda, parâmetros à direita; telefone: resultados, gráfico, parâmetros */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f4,#0d1512);--card:light-dark(#ffffff,#14201b);--ink:light-dark(#14201b,#e6eee9);--mut:light-dark(#52605a,#9fb1a8);--line:light-dark(#dbe3de,#26362f);--soft:light-dark(#eaf1ed,#1a2a23);--dk:#1E3A2E;--gr:light-dark(#578673,#7fb39c);--rd:light-dark(#c23226,#ef6a5c);--am:light-dark(#b57800,#f0b43c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num,.big{font-family:Barlow,Inter,sans-serif}
+a{color:inherit}
+.bar{background:#fff;border-bottom:4px solid #c23226;padding:10px max(5vw,16px)}
+.bar .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.brand{display:flex;align-items:center;gap:16px;text-decoration:none;color:#14201b}
+.brand img{height:54px;width:auto;display:block}
+.brand span{border-left:2px solid #dbe3de;padding-left:16px;font:600 15px/1.25 Barlow,sans-serif;color:#1E3A2E}
+.brand span b{display:block;font-size:20px;font-weight:700}
+.bar .sp{flex:1}
+.cta{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:2px solid #c23226;border-radius:4px;color:#c23226;font:600 15px Inter,sans-serif;text-decoration:none;white-space:nowrap}
+.cta:hover{background:#c23226;color:#fff}
+.pill{border-radius:99px;padding:5px 12px;font:600 14px Inter,sans-serif;white-space:nowrap;background:#eaf1ed;color:#1E3A2E}
+.pill.run{background:#1E3A2E;color:#fff}
+.pill.ok{background:#578673;color:#fff}
+.band{padding:clamp(20px,3vw,36px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.01em;margin:0 0 6px;font-weight:700;color:light-dark(#1E3A2E,#e6eee9);text-wrap:balance}
+.lead{margin:0 0 22px;color:var(--mut);max-width:72ch}
+.lead a{color:var(--rd);font-weight:600}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
+.ch{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+h2{font-size:21px;line-height:1.2;margin:0;font-weight:600;color:light-dark(#1E3A2E,#e6eee9)}
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.rt{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:8px;padding:12px 14px}
+.rt small{display:block;font-size:14px;font-weight:600;color:var(--ink)}
+.rt .big{font-size:clamp(28px,3.4vw,40px);font-weight:700;line-height:1.1;color:var(--c);white-space:nowrap;font-variant-numeric:tabular-nums}
+.rt .big em{font-style:normal;font-size:.5em;margin-left:2px}
+.rt p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.prog{display:flex;align-items:center;gap:12px;margin:0 0 16px;font-size:14px;color:var(--mut)}
+.prog .t{flex:1;height:8px;background:var(--soft);border-radius:4px;overflow:hidden}
+.prog .t i{display:block;height:100%;width:0;background:var(--gr)}
+.prog b{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:16px}
+.kpi{background:var(--card);padding:10px 14px}
+.kpi small{display:block;font-size:13px;color:var(--mut)}
+.num{font-size:24px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.num em{font-style:normal;font-size:14px;font-weight:500;color:var(--mut);margin-left:3px}
+.fig{position:relative;min-height:clamp(260px,28vw,360px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.s{min-height:190px}
+.cap{font-size:13px;color:var(--mut);margin:8px 0 0}
+svg text{font:13px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+svg .bl{font-weight:600;fill:var(--ink)}
+.bd.mult{fill:color-mix(in srgb,var(--rd) 8%,transparent)}
+.bd.acc{fill:color-mix(in srgb,var(--gr) 9%,transparent)}
+.bd.fail{fill:color-mix(in srgb,var(--am) 10%,transparent)}
+.mult{fill:var(--rd)}.acc{fill:var(--gr)}.fail{fill:var(--am)}
+.gl{stroke:var(--line);stroke-width:1}
+.gl.d{stroke-dasharray:4 4;stroke:var(--mut);opacity:.55}
+aside.card{padding:0;overflow:hidden;position:sticky;top:12px}
+aside .hd{background:var(--dk);color:#fff;padding:12px 18px;font:600 17px Barlow,sans-serif}
+aside .bd2{padding:16px 18px}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 4px}
+label:first-child{margin-top:0}
+.row{display:flex;align-items:center;gap:10px}
+input[type=range]{flex:1;accent-color:#578673;height:32px}
+input[type=number]{width:100%;font:16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink)}
+output{min-width:4.2em;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}
+.seg{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--card)}
+.seg button{flex:1;border:0;border-right:1px solid var(--line);background:transparent;color:var(--ink);font:600 15px Inter,sans-serif;min-height:40px;padding:0 12px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--dk);color:#fff}
+.seg.sm button{min-height:34px;font-size:14px;flex:none}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.btn{min-height:44px;border-radius:4px;border:1px solid var(--dk);background:var(--card);color:light-dark(#1E3A2E,#e6eee9);font:600 15px Inter,sans-serif;cursor:pointer;padding:0 12px}
+.btn.p{background:var(--dk);color:#fff;border-color:var(--dk)}
+.btn:hover{filter:brightness(1.1)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #c23226;outline-offset:2px}
+input:disabled{opacity:.5}
+.msg{font-size:13px;color:var(--mut);margin:10px 0 0;min-height:1.2em}
+textarea{width:100%;min-height:120px;font:13px ui-monospace,monospace;margin-top:8px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--mut);border-bottom:2px solid var(--dk)}
+th:first-child,td:first-child{text-align:left}
+td{font-variant-numeric:tabular-nums}
+.empty{color:var(--mut);font-size:14px;padding:10px 0 0;margin:0}
+details summary{cursor:pointer;font-weight:600;min-height:32px;color:light-dark(#1E3A2E,#e6eee9)}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:10px;font-size:13px;overflow-x:auto;margin:8px 0 0}
+.note{font-size:13px;color:var(--mut);margin:20px 0 0}
+footer{background:var(--dk);color:#dfe9e3;padding:22px max(5vw,16px);font-size:14px}
+footer .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer a{color:#fff;font-weight:600}
+@media(max-width:960px){.lay{grid-template-columns:minmax(0,1fr)}aside.card{position:static}}
+@media(max-width:700px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}.brand img{height:44px}.brand span b{font-size:17px}}
+@media(max-width:420px){.brand span{display:none}.fig{min-height:240px}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="in">
+  <a class="brand" href="https://www.sanick.com.br" target="_blank" rel="noopener"><img src="logo-sanick.png" alt="Sanick Equipamentos de Precisão" width="250" height="180"><span><b>InteliCount</b>Ensaio de sementes</span></a>
+  <div class="sp"></div>
+  <a class="cta" href="https://www.sanick.com.br/intelicount-sementes-e-graos" target="_blank" rel="noopener">InteliCount para sementes e grãos ↗</a>
+  <div class="pill" id="st">Simulação</div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <h1>Ensaio de intervalo entre sementes</h1>
+  <p class="lead">Contagem em tempo real com o <a href="https://www.sanick.com.br/intelicount-sementes-e-graos" target="_blank" rel="noopener">Sanick InteliCount</a> e estatística do tempo entre sementes, com os índices de distribuição da ISO 7256-1 calculados sobre o intervalo de referência.</p>
+
+  <div class="lay">
+    <section>
+      <div class="res">
+        <div class="rt" style="--c:var(--gr)"><small>Aceitáveis</small><div class="big"><span id="iA">–</span><em>%</em></div><p>entre 0,5 e 1,5 × X_ref</p></div>
+        <div class="rt" style="--c:var(--rd)"><small>Múltiplos</small><div class="big"><span id="iM">–</span><em>%</em></div><p>≤ 0,5 × X_ref (duplas)</p></div>
+        <div class="rt" style="--c:var(--am)"><small>Falhas</small><div class="big"><span id="iF">–</span><em>%</em></div><p>&gt; 1,5 × X_ref</p></div>
+        <div class="rt" style="--c:light-dark(#1E3A2E,#e6eee9)"><small>Precisão</small><div class="big"><span id="iP">–</span><em>%</em></div><p>CV dos aceitáveis</p></div>
+      </div>
+      <div class="prog"><span>Sementes</span><div class="t"><i id="kP"></i></div><b><span id="kN">0</span> de <span id="kNt">–</span></b></div>
+
+      <div class="card">
+        <div class="ch"><h2>Distribuição do intervalo</h2><div class="seg sm" id="unit"><button type="button" data-u="x" aria-pressed="true">× X_ref</button><button type="button" data-u="ms" aria-pressed="false">ms</button></div></div>
+        <div class="fig"><svg id="hist" role="img" aria-label="Histograma do intervalo entre sementes"></svg></div>
+        <p class="cap" id="capH">Distribuição do intervalo.</p>
+        <div class="stats">
+          <div class="kpi"><small>Intervalo médio</small><div class="num"><span id="kM">–</span><em>ms</em></div></div>
+          <div class="kpi"><small>Desvio padrão</small><div class="num"><span id="kS">–</span><em>ms</em></div></div>
+          <div class="kpi"><small>CV</small><div class="num"><span id="kC">–</span><em>%</em></div></div>
+          <div class="kpi"><small>Mín · máx</small><div class="num"><span id="kR">–</span><em>ms</em></div></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card" aria-label="Parâmetros da simulação">
+      <div class="hd">Parâmetros da simulação</div>
+      <div class="bd2">
+        <label for="rate">Taxa de sementes</label>
+        <div class="row"><input type="range" id="rate" min="2" max="100" step="1" value="70"><output id="oRate"></output></div>
+        <label for="nAm">Amostras por ensaio (N)</label>
+        <input type="number" id="nAm" min="20" max="100000" step="100" value="50000">
+        <label for="cv">Irregularidade do dosador (CV)</label>
+        <div class="row"><input type="range" id="cv" min="0" max="40" step="1" value="12"><output id="oCv"></output></div>
+        <label for="pd">Sementes duplas</label>
+        <div class="row"><input type="range" id="pd" min="0" max="15" step="0.5" value="3"><output id="oPd"></output></div>
+        <label for="pf">Falhas do dosador</label>
+        <div class="row"><input type="range" id="pf" min="0" max="15" step="0.5" value="2"><output id="oPf"></output></div>
+        <label>Velocidade da simulação</label>
+        <div class="seg" id="spd"><button type="button" data-s="1" aria-pressed="false">1×</button><button type="button" data-s="5" aria-pressed="false">5×</button><button type="button" data-s="20" aria-pressed="true">20×</button></div>
+        <div class="btns">
+          <button type="button" class="btn p" id="bRun">Pausar</button>
+          <button type="button" class="btn" id="bNew">Novo ensaio</button>
+          <button type="button" class="btn" id="bCsv">Baixar CSV</button>
+          <button type="button" class="btn" id="bCon">Conectar</button>
+        </div>
+        <p class="msg" id="msg"></p>
+        <textarea id="csvbox" hidden aria-label="CSV do ensaio"></textarea>
+      </div>
+    </aside>
+  </div>
+</div></main>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div class="card">
+    <div class="ch"><h2>Últimos 300 intervalos</h2></div>
+    <div class="fig s"><svg id="ser" role="img" aria-label="Sequência dos últimos intervalos"></svg></div>
+    <p class="cap">Cada ponto é o tempo até a semente anterior. Verde: aceitável · vermelho: múltiplo · âmbar: falha.</p>
+  </div>
+  <div class="card">
+    <div class="ch"><h2>Ensaios concluídos</h2></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Ensaio</th><th>N</th><th>Taxa /s</th><th>Média ms</th><th>CV %</th><th>Aceit. %</th><th>Múlt. %</th><th>Falhas %</th><th>Precisão %</th></tr></thead>
+      <tbody id="hb"></tbody>
+    </table></div>
+    <p class="empty" id="hEmpty">Os ensaios aparecem aqui ao atingir N amostras.</p>
+  </div>
+  <details>
+    <summary>Quadros recebidos do MP2026 (simulação do polling)</summary>
+    <p class="cap">A página pergunta a cada 150 ms “intervalos desde a seq X”; o MP2026 responde com o bloco guardado. Formato ilustrativo, ainda não definido: <code>*I seq qtd intervalos(µs, hex 6) chk#</code> a 38400 bps.</p>
+    <pre id="log">—</pre>
+  </details>
+  <p class="note">Prévia com dados simulados no navegador — nenhum sensor conectado. Na versão final a página lê o MP2026 pelo adaptador RS485-USB (Chrome ou Edge de desktop). Índices conforme a ISO 7256-1: múltiplos ≤ 0,5·X_ref, falhas &gt; 1,5·X_ref, precisão = CV dos intervalos aceitáveis.</p>
+</div></section>
+
+<footer><div class="in">
+  <span>Sanick Equipamentos de Precisão · Chapecó (SC)</span>
+  <span><a href="https://www.sanick.com.br/intelicount-sementes-e-graos" target="_blank" rel="noopener">InteliCount para sementes e grãos</a> · <a href="https://www.sanick.com.br" target="_blank" rel="noopener">sanick.com.br</a></span>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f1=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f0=v=>Math.round(v).toLocaleString('pt-BR');
+const g=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const S={run:true,speed:20,unit:'x',ens:1,done:false,logs:[]};
+let C;
+function cfg(){return{rate:+$('rate').value,N:Math.max(20,Math.min(100000,Math.round(+$('nAm').value)||500)),cv:+$('cv').value/100,pd:+$('pd').value/100,pf:+$('pf').value/100}}
+function reset(){
+  C=cfg();
+  Object.assign(S,{T:0,base:0,q:[0],lastT:null,iv:[],cl:[],ts:[],n:0,mean:0,m2:0,min:Infinity,max:0,na:0,am:0,a2:0,nm:0,nf:0,bins:new Array(30).fill(0),polled:0,done:false});
+  S.logs=[];$('log').textContent='—';$('csvbox').hidden=true;$('msg').textContent='';
+}
+function step(){
+  const X=1/C.rate;
+  let d=Math.max(.05*X,X*(1+C.cv*g()));
+  if(Math.random()<C.pf)d+=Math.max(.05*X,X*(1+C.cv*g()));
+  S.base+=d;S.q.push(S.base);
+  if(Math.random()<C.pd)S.q.push(S.base+X*(.05+.3*Math.random()));
+}
+function add(t){
+  if(S.lastT===null){S.lastT=t;return}
+  const us=(t-S.lastT)*1e6;S.lastT=t;
+  const r=us/(1e6/C.rate),c=r<=.5?0:r<=1.5?1:2;
+  S.iv.push(us);S.cl.push(c);S.ts.push(t*1e6);
+  S.n++;const d=us-S.mean;S.mean+=d/S.n;S.m2+=d*(us-S.mean);
+  if(us<S.min)S.min=us;if(us>S.max)S.max=us;
+  if(c===0)S.nm++;else if(c===2)S.nf++;else{S.na++;const e=us-S.am;S.am+=e/S.na;S.a2+=e*(us-S.am)}
+  S.bins[Math.min(29,Math.floor(r*10))]++;
+  if(S.n>=C.N)finish();
+}
+function advance(){
+  while(S.base<=S.T)step();
+  S.q.sort((a,b)=>a-b);
+  while(S.q.length&&S.q[0]<=S.T&&!S.done)add(S.q.shift());
+}
+function stats(){
+  const sd=S.n>1?Math.sqrt(S.m2/(S.n-1)):0,asd=S.na>1?Math.sqrt(S.a2/(S.na-1)):0,N=S.n||1;
+  return{sd,cv:S.n>1?sd/S.mean*100:0,acc:S.na/N*100,mult:S.nm/N*100,fail:S.nf/N*100,prec:S.na>1?asd/S.am*100:0};
+}
+function finish(){
+  S.done=true;S.run=false;const s=stats();
+  const row=[S.ens,f0(S.n),f0(C.rate),f1(S.mean/1000),f1(s.cv),f1(s.acc),f1(s.mult),f1(s.fail),f1(s.prec)];
+  $('hb').insertAdjacentHTML('afterbegin','<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>');
+  $('hEmpty').hidden=true;S.ens++;
+}
+function poll(){
+  if(S.polled>=S.iv.length)return;
+  const blk=S.iv.slice(S.polled,S.polled+10);
+  const hex=blk.map(v=>Math.min(0xffffff,Math.round(v)).toString(16).toUpperCase().padStart(6,'0'));
+  let chk=0;for(const h of hex)for(const ch of h)chk=(chk+ch.charCodeAt(0))&255;
+  const fr='*I '+S.polled.toString(16).toUpperCase().padStart(4,'0')+' '+blk.length.toString(16).toUpperCase().padStart(2,'0')+' '+hex.join(' ')+' '+chk.toString(16).toUpperCase().padStart(2,'0')+'#';
+  S.polled=S.iv.length;S.logs.unshift(fr);S.logs.length=Math.min(S.logs.length,8);
+  $('log').textContent=S.logs.join('\n');
+}
+function drawHist(){
+  const s=$('hist'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const m={l:44,r:12,t:28,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b,xs=v=>m.l+v/3*iw;
+  const mx=Math.max(1,...S.bins);let o='';
+  const bands=[[0,.5,'mult',W<520?'Múlt.':'Múltiplos'],[.5,1.5,'acc','Aceitáveis'],[1.5,3,'fail','Falhas']];
+  for(const[a,b,c,t]of bands)o+=`<rect class="bd ${c}" x="${xs(a)}" y="${m.t}" width="${xs(b)-xs(a)}" height="${ih}"/><text class="bl" x="${(xs(a)+xs(b))/2}" y="${m.t-10}" text-anchor="middle">${t}</text>`;
+  for(const v of[0,Math.round(mx/2),mx]){const y=m.t+ih-v/mx*ih;o+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}"/><text x="${m.l-6}" y="${y+4}" text-anchor="end">${f0(v)}</text>`}
+  const bw=iw/30;
+  S.bins.forEach((v,i)=>{if(!v)return;const h=v/mx*ih,c=i<5?'mult':i<15?'acc':'fail';o+=`<rect class="${c}" x="${m.l+i*bw+1}" y="${m.t+ih-h}" width="${Math.max(1,bw-2)}" height="${h}" rx="1"/>`});
+  const Xms=1000/C.rate;let tk,lab;
+  if(S.unit==='ms'){const span=3*Xms,want=W<520?4:7,st=[1,2,5,10,20,25,50,100,200,500].find(q=>span/q<=want)||1000;tk=[];for(let t=0;t<=span+1e-9;t+=st)tk.push(t/Xms);lab=(v,i)=>f0(v*Xms)+(i===tk.length-1?' ms':'')}
+  else{tk=W<520?[0,1,2,3]:[0,.5,1,1.5,2,2.5,3];lab=v=>String(v).replace('.',',')+'×'}
+  tk.forEach((v,i)=>{o+=`<text x="${xs(v)}" y="${H-10}" text-anchor="middle">${lab(v,i)}</text>`});
+  s.innerHTML=o;
+}
+function drawSer(){
+  const s=$('ser'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const m={l:S.unit==='ms'?64:40,r:10,t:10,b:12},iw=W-m.l-m.r,ih=H-m.t-m.b,ys=v=>m.t+ih-Math.min(v,2.4)/2.4*ih;
+  const X=1e6/C.rate,k=Math.max(0,S.iv.length-300);let o='';
+  for(const v of[.5,1,1.5,2])o+=`<line class="gl d" x1="${m.l}" x2="${W-m.r}" y1="${ys(v)}" y2="${ys(v)}"/><text x="${m.l-6}" y="${ys(v)+4}" text-anchor="end">${S.unit==='ms'?f1(v*X/1000)+' ms':String(v).replace('.',',')+'×'}</text>`;
+  const cls=['mult','acc','fail'];
+  for(let i=k;i<S.iv.length;i++)o+=`<circle class="${cls[S.cl[i]]}" cx="${m.l+(i-k)/299*iw}" cy="${ys(S.iv[i]/X)}" r="2.6"/>`;
+  s.innerHTML=o;
+}
+function render(){
+  const s=stats(),has=S.n>1;
+  $('kN').textContent=f0(S.n);$('kNt').textContent=f0(C.N);$('kP').style.width=Math.min(100,S.n/C.N*100)+'%';
+  $('iA').textContent=has?f1(s.acc):'–';$('iM').textContent=has?f1(s.mult):'–';$('iF').textContent=has?f1(s.fail):'–';$('iP').textContent=has?f1(s.prec):'–';
+  $('kM').textContent=S.n?f1(S.mean/1000):'–';
+  $('kS').textContent=has?f1(s.sd/1000):'–';
+  $('kC').textContent=has?f1(s.cv):'–';
+  $('kR').textContent=S.n?f1(S.min/1000)+' · '+f1(S.max/1000):'–';
+  $('capH').textContent=(S.unit==='ms'?'Intervalo em ms':'Intervalo ÷ X_ref')+' · X_ref = '+f1(1000/C.rate)+' ms a '+f0(C.rate)+' sementes/s · múltiplos ≤ '+f1(500/C.rate)+' ms · falhas > '+f1(1500/C.rate)+' ms.';
+  const st=$('st');
+  st.textContent=S.done?'Ensaio '+(S.ens-1)+' concluído':S.run?'Ensaio '+S.ens+' em andamento':'Pausado';
+  st.className='pill'+(S.done?' ok':S.run?' run':'');
+  $('bRun').textContent=S.run?'Pausar':S.done?'Iniciar novo':'Continuar';
+  const lock=S.n>0&&!S.done;$('rate').disabled=lock;$('nAm').disabled=lock;
+  $('oRate').textContent=$('rate').value+' /s';$('oCv').textContent=$('cv').value+' %';
+  $('oPd').textContent=String($('pd').value).replace('.',',')+' %';$('oPf').textContent=String($('pf').value).replace('.',',')+' %';
+  drawHist();drawSer();
+}
+let lt=null;
+function frame(ts){
+  if(!S.run){lt=null;render();return}
+  if(lt!==null){S.T+=Math.min(.1,(ts-lt)/1000)*S.speed;advance()}
+  lt=ts;render();requestAnimationFrame(frame);
+}
+function start(){S.run=true;requestAnimationFrame(frame)}
+$('bRun').addEventListener('click',()=>{if(S.run){S.run=false;return}if(S.done)reset();start()});
+$('bNew').addEventListener('click',()=>{const was=S.run;reset();S.run=false;render();if(was)start()});
+for(const id of['cv','pd','pf'])$(id).addEventListener('input',()=>{C.cv=+$('cv').value/100;C.pd=+$('pd').value/100;C.pf=+$('pf').value/100;render()});
+for(const id of['rate','nAm'])$(id).addEventListener('input',()=>{if(S.n===0||S.done){reset();S.run=false}render()});
+$('unit').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.unit=b.dataset.u;for(const x of $('unit').children)x.setAttribute('aria-pressed',x===b);render()});
+$('spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.speed=+b.dataset.s;for(const x of $('spd').children)x.setAttribute('aria-pressed',x===b)});
+$('bCsv').addEventListener('click',async()=>{
+  if(!S.n){$('msg').textContent='Ainda não há amostras.';return}
+  const X=1e6/C.rate,nm=['multiplo','aceitavel','falha'];
+  let csv='seq;tempo_us;intervalo_us;razao_xref;classe\n';
+  for(let i=0;i<S.iv.length;i++)csv+=(i+1)+';'+Math.round(S.ts[i])+';'+Math.round(S.iv[i])+';'+(S.iv[i]/X).toFixed(3).replace('.',',')+';'+nm[S.cl[i]]+'\n';
+  let framed=true;try{framed=window.self!==window.top}catch(e){}
+  if(!framed){
+    const d=new Date(),p2=v=>String(v).padStart(2,'0');
+    const nome='ensaio_'+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'_'+p2(d.getHours())+p2(d.getMinutes())+'.csv';
+    const url=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));
+    const a=document.createElement('a');a.href=url;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+    $('msg').textContent=f0(S.n)+' linhas salvas em '+nome+'.';$('csvbox').hidden=true;return}
+  try{await navigator.clipboard.writeText(csv);$('msg').textContent=f0(S.n)+' linhas copiadas — cole no Excel. (Nesta prévia o download é bloqueado.)';$('csvbox').hidden=true}
+  catch(e){const t=$('csvbox');t.value=csv;t.hidden=false;t.select();$('msg').textContent='Cópia automática bloqueada: selecione e copie o texto abaixo.'}
+});
+$('bCon').addEventListener('click',async()=>{
+  if(!('serial' in navigator)){$('msg').textContent='Este navegador não tem Web Serial. Use Chrome ou Edge no computador.';return}
+  try{await navigator.serial.requestPort();$('msg').textContent='Porta escolhida. A leitura real entra quando o protocolo estiver definido.'}
+  catch(e){$('msg').textContent='Conexão indisponível nesta prévia. Na versão publicada funciona no Chrome ou Edge.'}
+});
+setInterval(()=>{if(S.run)poll()},150);
+const ro=new ResizeObserver(()=>{drawHist();drawSer()});ro.observe($('hist'));ro.observe($('ser'));
+reset();start();
+}
+</script>
+</body>
+</html>
