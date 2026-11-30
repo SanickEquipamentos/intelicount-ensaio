@@ -1,6 +1,6 @@
 # Sanick InteliCount — Ensaio de intervalo entre sementes
 
-Página web da Sanick Equipamentos de Precisão para ensaios de contagem e de intervalo entre sementes com o sensor **InteliCount IS43** e o módulo **MP2026**.
+Página web da Sanick Equipamentos de Precisão para ensaios de contagem e de intervalo entre sementes com o sensor **InteliCount IS56** (furo Ø56 mm) e o módulo **MP2026**.
 
 > **Situação atual: prévia com simulador.** Os dados são gerados no próprio navegador. Ainda não há leitura do equipamento.
 
@@ -22,7 +22,7 @@ Abra a página no **Chrome ou Edge de desktop**. A versão atual fica em [`v1/`]
 ## Arquitetura prevista
 
 ```
-IS43 (dsPIC) --UART, Sensor2026 ASCII--> MP2026 (StampS3) <--RS485 / COM2026--> adaptador RS485-USB --> navegador (Web Serial)
+IS56 (dsPIC) --UART, Sensor2026 ASCII--> MP2026 (StampS3) <--RS485 / COM2026--> adaptador RS485-USB --> navegador (Web Serial)
 ```
 
 - O sensor marca o tempo de cada semente. O MP2026 guarda os intervalos num buffer circular, e a página consulta esse buffer periodicamente (polling).
