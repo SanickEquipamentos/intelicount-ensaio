@@ -43,16 +43,21 @@ h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.01em;margin:
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
 .ch{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 h2{font-size:21px;line-height:1.2;margin:0;font-weight:600;color:light-dark(#1E3A2E,#e6eee9)}
-.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
 .rt{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:8px;padding:12px 14px}
 .rt small{display:block;font-size:14px;font-weight:600;color:var(--ink)}
 .rt .big{font-size:clamp(28px,3.4vw,40px);font-weight:700;line-height:1.1;color:var(--c);white-space:nowrap;font-variant-numeric:tabular-nums}
 .rt .big em{font-style:normal;font-size:.5em;margin-left:2px}
 .rt p{margin:2px 0 0;font-size:13px;color:var(--mut)}
-.prog{display:flex;align-items:center;gap:12px;margin:0 0 16px;font-size:14px;color:var(--mut)}
-.prog .t{flex:1;height:8px;background:var(--soft);border-radius:4px;overflow:hidden}
-.prog .t i{display:block;height:100%;width:0;background:var(--gr)}
-.prog b{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cnt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;align-items:end;background:var(--dk);color:#fff;border-radius:8px;padding:16px 20px 18px;margin:0 0 12px}
+.cnt small{display:block;font:600 15px Inter,sans-serif;color:#cfe0d6}
+.cn{font:700 clamp(44px,6vw,68px)/1 Barlow,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cn em{font-style:normal;font-size:.36em;font-weight:500;color:#cfe0d6;margin-left:10px}
+.cm{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:14px;color:#cfe0d6;white-space:nowrap}
+.cm>b{font:700 30px/1.1 Barlow,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.cm span b{color:#fff;font-variant-numeric:tabular-nums}
+.cnt .t{grid-column:1/-1;height:16px;background:rgba(255,255,255,.14);border-radius:8px;overflow:hidden;margin-top:8px}
+.cnt .t i{display:block;height:100%;width:0;background:linear-gradient(90deg,#578673,#8fc4a9);border-radius:8px;transition:width .2s}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:16px}
 .kpi{background:var(--card);padding:10px 14px}
 .kpi small{display:block;font-size:13px;color:var(--mut)}
@@ -125,13 +130,18 @@ footer a{color:#fff;font-weight:600}
 
   <div class="lay">
     <section>
+      <div class="cnt">
+        <div class="ct"><small>Sementes contadas</small><div class="cn"><span id="kN">0</span><em>de <span id="kNt">–</span></em></div></div>
+        <div class="cm"><b id="kPct">0 %</b><span>Tempo do ensaio <b id="kT">0:00</b></span><span>Faltam <b id="kRest">–</b></span></div>
+        <div class="t"><i id="kP"></i></div>
+      </div>
       <div class="res">
         <div class="rt" style="--c:var(--gr)"><small>Aceitáveis</small><div class="big"><span id="iA">–</span><em>%</em></div><p>entre 0,5 e 1,5 × X_ref</p></div>
         <div class="rt" style="--c:var(--rd)"><small>Múltiplos</small><div class="big"><span id="iM">–</span><em>%</em></div><p>≤ 0,5 × X_ref (duplas)</p></div>
         <div class="rt" style="--c:var(--am)"><small>Falhas</small><div class="big"><span id="iF">–</span><em>%</em></div><p>&gt; 1,5 × X_ref</p></div>
         <div class="rt" style="--c:light-dark(#1E3A2E,#e6eee9)"><small>Precisão</small><div class="big"><span id="iP">–</span><em>%</em></div><p>CV dos aceitáveis</p></div>
       </div>
-      <div class="prog"><span>Sementes</span><div class="t"><i id="kP"></i></div><b><span id="kN">0</span> de <span id="kNt">–</span></b></div>
+      
 
       <div class="card">
         <div class="ch"><h2>Distribuição do intervalo</h2><div class="seg sm" id="unit"><button type="button" data-u="x" aria-pressed="true">× X_ref</button><button type="button" data-u="ms" aria-pressed="false">ms</button></div></div>
@@ -283,7 +293,9 @@ function drawSer(){
 }
 function render(){
   const s=stats(),has=S.n>1;
-  $('kN').textContent=f0(S.n);$('kNt').textContent=f0(C.N);$('kP').style.width=Math.min(100,S.n/C.N*100)+'%';
+  const pct=Math.min(100,S.n/C.N*100),mmss=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+  $('kN').textContent=f0(S.n);$('kNt').textContent=f0(C.N);$('kP').style.width=pct+'%';$('kPct').textContent=f1(pct)+' %';
+  $('kT').textContent=mmss(S.lastT??0);$('kRest').textContent=S.done?'0:00':mmss((C.N-S.n)/C.rate);
   $('iA').textContent=has?f1(s.acc):'–';$('iM').textContent=has?f1(s.mult):'–';$('iF').textContent=has?f1(s.fail):'–';$('iP').textContent=has?f1(s.prec):'–';
   $('kM').textContent=S.n?f1(S.mean/1000):'–';
   $('kS').textContent=has?f1(s.sd/1000):'–';
