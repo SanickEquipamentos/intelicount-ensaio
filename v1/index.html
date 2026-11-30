@@ -75,9 +75,16 @@ svg .bl{font-weight:600;fill:var(--ink)}
 .mult{fill:var(--rd)}.acc{fill:var(--gr)}.fail{fill:var(--am)}
 .gl{stroke:var(--line);stroke-width:1}
 .gl.d{stroke-dasharray:4 4;stroke:var(--mut);opacity:.55}
-aside.card{padding:0;overflow:hidden;position:sticky;top:12px}
+aside.card{padding:0;overflow:hidden}
 aside .hd{background:var(--dk);color:#fff;padding:12px 18px;font:600 17px Barlow,sans-serif}
 aside .bd2{padding:16px 18px}
+aside .bd2+.hd{border-top:1px solid var(--line)}
+select,input[type=text]{width:100%;font:16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink)}
+.two2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+.hint{font-size:13px;color:var(--mut);margin:10px 0 0}
+.mini{min-height:34px;padding:0 10px;border-radius:4px;border:1px solid var(--dk);background:var(--card);color:light-dark(#1E3A2E,#e6eee9);font:600 13px Inter,sans-serif;cursor:pointer;margin-left:6px}
+.mini.x{border-color:var(--rd);color:var(--rd)}
+td.ac{white-space:nowrap}
 label{display:block;font-size:14px;font-weight:600;margin:14px 0 4px}
 label:first-child{margin-top:0}
 .row{display:flex;align-items:center;gap:10px}
@@ -111,7 +118,7 @@ pre{background:var(--soft);border:1px solid var(--line);border-radius:4px;paddin
 footer{background:var(--dk);color:#dfe9e3;padding:22px max(5vw,16px);font-size:14px}
 footer .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 footer a{color:#fff;font-weight:600}
-@media(max-width:960px){.lay{grid-template-columns:minmax(0,1fr)}aside.card{position:static}}
+@media(max-width:960px){.lay{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}.brand img{height:44px}.brand span b{font-size:17px}}
 @media(max-width:420px){.brand span{display:none}.fig{min-height:240px}}
 </style>
@@ -156,7 +163,18 @@ footer a{color:#fff;font-weight:600}
       </div>
     </section>
 
-    <aside class="card" aria-label="Parâmetros da simulação">
+    <aside class="card" aria-label="Identificação e parâmetros">
+      <div class="hd">Identificação do ensaio</div>
+      <div class="bd2">
+        <div class="two2">
+          <div><label for="idSem">Semente</label><select id="idSem"><option>Soja</option><option>Milho</option></select></div>
+          <div><label for="idLote">Lote</label><input type="text" id="idLote" placeholder="ex.: L-2411"></div>
+        </div>
+        <label for="idDos">Dosador / disco</label><input type="text" id="idDos" placeholder="ex.: disco 28 furos">
+        <label for="idOp">Operador</label><input type="text" id="idOp">
+        <label for="idObs">Observações</label><input type="text" id="idObs">
+        <p class="hint">Vai no nome do arquivo e no cabeçalho do CSV.</p>
+      </div>
       <div class="hd">Parâmetros da simulação</div>
       <div class="bd2">
         <label for="rate">Taxa de sementes</label>
@@ -191,19 +209,19 @@ footer a{color:#fff;font-weight:600}
     <p class="cap">Cada ponto é o tempo até a semente anterior. Verde: aceitável · vermelho: múltiplo · âmbar: falha.</p>
   </div>
   <div class="card">
-    <div class="ch"><h2>Ensaios concluídos</h2></div>
+    <div class="ch"><h2>Ensaios salvos</h2></div>
     <div class="scroll"><table>
-      <thead><tr><th>Ensaio</th><th>N</th><th>Taxa /s</th><th>Média ms</th><th>CV %</th><th>Aceit. %</th><th>Múlt. %</th><th>Falhas %</th><th>Precisão %</th></tr></thead>
+      <thead><tr><th>Data</th><th>Semente</th><th>Lote</th><th>N</th><th>Média ms</th><th>CV %</th><th>Aceit. %</th><th>Múlt. %</th><th>Falhas %</th><th>Precisão %</th><th></th></tr></thead>
       <tbody id="hb"></tbody>
     </table></div>
-    <p class="empty" id="hEmpty">Os ensaios aparecem aqui ao atingir N amostras.</p>
+    <p class="empty" id="hEmpty">Os ensaios aparecem aqui ao atingir N amostras e ficam salvos neste computador.</p>
   </div>
   <details>
     <summary>Quadros recebidos do MP2026 (simulação do polling)</summary>
     <p class="cap">A página pergunta a cada 150 ms “intervalos desde a seq X”; o MP2026 responde com o bloco guardado. Formato ilustrativo, ainda não definido: <code>*I seq qtd intervalos(µs, hex 6) chk#</code> a 38400 bps.</p>
     <pre id="log">—</pre>
   </details>
-  <p class="note">Prévia com dados simulados no navegador — nenhum sensor conectado. Na versão final a página lê o MP2026 pelo adaptador RS485-USB (Chrome ou Edge de desktop). Índices conforme a ISO 7256-1: múltiplos ≤ 0,5·X_ref, falhas &gt; 1,5·X_ref, precisão = CV dos intervalos aceitáveis.</p>
+  <p class="note">Prévia com dados simulados no navegador — nenhum sensor conectado. Na versão final a página lê o MP2026 pelo adaptador RS485-USB (Chrome, Edge ou Opera no computador). Índices conforme a ISO 7256-1: múltiplos ≤ 0,5·X_ref, falhas &gt; 1,5·X_ref, precisão = CV dos intervalos aceitáveis.</p>
 </div></section>
 
 <footer><div class="in">
@@ -252,11 +270,42 @@ function stats(){
   const sd=S.n>1?Math.sqrt(S.m2/(S.n-1)):0,asd=S.na>1?Math.sqrt(S.a2/(S.na-1)):0,N=S.n||1;
   return{sd,cv:S.n>1?sd/S.mean*100:0,acc:S.na/N*100,mult:S.nm/N*100,fail:S.nf/N*100,prec:S.na>1?asd/S.am*100:0};
 }
-function finish(){
-  S.done=true;S.run=false;const s=stats();
-  const row=[S.ens,f0(S.n),f0(C.rate),f1(S.mean/1000),f1(s.cv),f1(s.acc),f1(s.mult),f1(s.fail),f1(s.prec)];
-  $('hb').insertAdjacentHTML('afterbegin','<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>');
-  $('hEmpty').hidden=true;S.ens++;
+const MEM=[];let DBH=null;
+function dbOpen(){return new Promise(res=>{try{const r=indexedDB.open('sanick-intelicount-ensaios',1);r.onupgradeneeded=()=>r.result.createObjectStore('ensaios',{keyPath:'id'});r.onsuccess=()=>{DBH=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
+function dbAll(){return new Promise(res=>{if(!DBH)return res(MEM.slice());try{const q=DBH.transaction('ensaios').objectStore('ensaios').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res(MEM.slice())}catch(e){res(MEM.slice())}})}
+function dbPut(o){return new Promise(res=>{if(!DBH){MEM.push(o);return res()}try{const t=DBH.transaction('ensaios','readwrite');t.objectStore('ensaios').put(o);t.oncomplete=()=>res();t.onerror=()=>{MEM.push(o);res()}}catch(e){MEM.push(o);res()}})}
+function dbDel(id){return new Promise(res=>{const i=MEM.findIndex(r=>r.id===id);if(i>=0)MEM.splice(i,1);if(!DBH)return res();try{const t=DBH.transaction('ensaios','readwrite');t.objectStore('ensaios').delete(id);t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}})}
+const IDF=['idSem','idLote','idDos','idOp','idObs'];
+function ident(){return{semente:$('idSem').value,lote:$('idLote').value.trim(),dosador:$('idDos').value.trim(),operador:$('idOp').value.trim(),obs:$('idObs').value.trim()}}
+function snap(){const s=stats();return{id:Date.now(),data:new Date().toISOString(),ident:ident(),rate:C.rate,n:S.n,mean:S.mean,sd:s.sd,cv:s.cv,acc:s.acc,mult:s.mult,fail:s.fail,prec:s.prec,completo:S.done,iv:Uint32Array.from(S.iv,v=>Math.round(v))}}
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=v=>String(v).padStart(2,'0');
+function dt(iso){const d=new Date(iso);return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()+' '+p2(d.getHours())+':'+p2(d.getMinutes())}
+function nomeArq(r){const d=new Date(r.data),slug=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24);
+  return 'ensaio_'+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'_'+p2(d.getHours())+p2(d.getMinutes())+'_'+slug(r.ident.semente)+(r.ident.lote?'_'+slug(r.ident.lote):'')+'.csv'}
+function csvDe(r){
+  const X=1e6/r.rate,nm=['multiplo','aceitavel','falha'],c=v=>String(v).replace(/[;\n\r]/g,' ');
+  let o='Sanick InteliCount - Ensaio de intervalo entre sementes\n';
+  o+='Data;'+dt(r.data)+'\nSemente;'+c(r.ident.semente)+'\nLote;'+c(r.ident.lote)+'\nDosador;'+c(r.ident.dosador)+'\nOperador;'+c(r.ident.operador)+'\nObservacoes;'+c(r.ident.obs)+'\n';
+  o+='Taxa (sementes/s);'+r.rate+'\nX_ref (ms);'+f1(1000/r.rate)+'\nSementes;'+r.n+(r.completo?'':' (ensaio incompleto)')+'\nMedia (ms);'+f1(r.mean/1000)+'\nDesvio (ms);'+f1(r.sd/1000)+'\nCV (%);'+f1(r.cv)+'\n';
+  o+='Aceitaveis (%);'+f1(r.acc)+'\nMultiplos (%);'+f1(r.mult)+'\nFalhas (%);'+f1(r.fail)+'\nPrecisao (%);'+f1(r.prec)+'\n\nseq;tempo_us;intervalo_us;razao_xref;classe\n';
+  let t=0;for(let i=0;i<r.iv.length;i++){const v=r.iv[i],q=v/X;t+=v;o+=(i+1)+';'+t+';'+v+';'+q.toFixed(3).replace('.',',')+';'+nm[q<=.5?0:q<=1.5?1:2]+'\n'}
+  return o}
+async function entregar(nome,csv,n){
+  let framed=true;try{framed=window.self!==window.top}catch(e){}
+  if(!framed){const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+    const a=document.createElement('a');a.href=url;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+    $('msg').textContent=f0(n)+' sementes salvas em '+nome+'.';$('csvbox').hidden=true;return}
+  try{await navigator.clipboard.writeText(csv);$('msg').textContent=f0(n)+' linhas copiadas — cole no Excel. (Nesta prévia o download é bloqueado.)';$('csvbox').hidden=true}
+  catch(e){const t=$('csvbox');t.value=csv;t.hidden=false;t.select();$('msg').textContent='Cópia automática bloqueada: selecione e copie o texto abaixo.'}}
+async function listar(){
+  const all=(await dbAll()).sort((a,b)=>b.id-a.id);
+  $('hb').innerHTML=all.map(r=>'<tr><td>'+dt(r.data)+'</td><td>'+esc(r.ident.semente)+'</td><td>'+esc(r.ident.lote||'–')+'</td><td>'+f0(r.n)+'</td><td>'+f1(r.mean/1000)+'</td><td>'+f1(r.cv)+'</td><td>'+f1(r.acc)+'</td><td>'+f1(r.mult)+'</td><td>'+f1(r.fail)+'</td><td>'+f1(r.prec)+'</td><td class="ac"><button type="button" class="mini" data-b="'+r.id+'">Baixar</button><button type="button" class="mini x" data-x="'+r.id+'">Excluir</button></td></tr>').join('');
+  $('hEmpty').hidden=all.length>0}
+async function finish(){
+  S.done=true;S.run=false;S.ens++;
+  await dbPut(snap());await listar();
+  $('msg').textContent='Ensaio salvo neste computador. Use “Baixar” na lista de ensaios salvos.';
 }
 function poll(){
   if(S.polled>=S.iv.length)return;
@@ -303,9 +352,9 @@ function render(){
   $('kR').textContent=S.n?f1(S.min/1000)+' · '+f1(S.max/1000):'–';
   $('capH').textContent=(S.unit==='ms'?'Intervalo em ms':'Intervalo ÷ X_ref')+' · X_ref = '+f1(1000/C.rate)+' ms a '+f0(C.rate)+' sementes/s · múltiplos ≤ '+f1(500/C.rate)+' ms · falhas > '+f1(1500/C.rate)+' ms.';
   const st=$('st');
-  st.textContent=S.done?'Ensaio '+(S.ens-1)+' concluído':S.run?'Ensaio '+S.ens+' em andamento':'Pausado';
+  st.textContent=S.done?'Ensaio concluído e salvo':S.run?'Ensaio em andamento':S.n?'Pausado':'Pronto para iniciar';
   st.className='pill'+(S.done?' ok':S.run?' run':'');
-  $('bRun').textContent=S.run?'Pausar':S.done?'Iniciar novo':'Continuar';
+  $('bRun').textContent=S.run?'Pausar':S.done?'Iniciar novo':S.n?'Continuar':'Iniciar';
   const lock=S.n>0&&!S.done;$('rate').disabled=lock;$('nAm').disabled=lock;
   $('oRate').textContent=$('rate').value+' /s';$('oCv').textContent=$('cv').value+' %';
   $('oPd').textContent=String($('pd').value).replace('.',',')+' %';$('oPf').textContent=String($('pf').value).replace('.',',')+' %';
@@ -319,30 +368,28 @@ function frame(ts){
 }
 function start(){S.run=true;requestAnimationFrame(frame)}
 $('bRun').addEventListener('click',()=>{if(S.run){S.run=false;return}if(S.done)reset();start()});
-$('bNew').addEventListener('click',()=>{const was=S.run;reset();S.run=false;render();if(was)start()});
+$('bNew').addEventListener('click',()=>{reset();S.run=false;render();$('msg').textContent='Preencha a identificação e clique em Iniciar.'});
 for(const id of['cv','pd','pf'])$(id).addEventListener('input',()=>{C.cv=+$('cv').value/100;C.pd=+$('pd').value/100;C.pf=+$('pf').value/100;render()});
 for(const id of['rate','nAm'])$(id).addEventListener('input',()=>{if(S.n===0||S.done){reset();S.run=false}render()});
 $('unit').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.unit=b.dataset.u;for(const x of $('unit').children)x.setAttribute('aria-pressed',x===b);render()});
 $('spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.speed=+b.dataset.s;for(const x of $('spd').children)x.setAttribute('aria-pressed',x===b)});
-$('bCsv').addEventListener('click',async()=>{
+$('bCsv').addEventListener('click',()=>{
   if(!S.n){$('msg').textContent='Ainda não há amostras.';return}
-  const X=1e6/C.rate,nm=['multiplo','aceitavel','falha'];
-  let csv='seq;tempo_us;intervalo_us;razao_xref;classe\n';
-  for(let i=0;i<S.iv.length;i++)csv+=(i+1)+';'+Math.round(S.ts[i])+';'+Math.round(S.iv[i])+';'+(S.iv[i]/X).toFixed(3).replace('.',',')+';'+nm[S.cl[i]]+'\n';
-  let framed=true;try{framed=window.self!==window.top}catch(e){}
-  if(!framed){
-    const d=new Date(),p2=v=>String(v).padStart(2,'0');
-    const nome='ensaio_'+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'_'+p2(d.getHours())+p2(d.getMinutes())+'.csv';
-    const url=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));
-    const a=document.createElement('a');a.href=url;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
-    $('msg').textContent=f0(S.n)+' linhas salvas em '+nome+'.';$('csvbox').hidden=true;return}
-  try{await navigator.clipboard.writeText(csv);$('msg').textContent=f0(S.n)+' linhas copiadas — cole no Excel. (Nesta prévia o download é bloqueado.)';$('csvbox').hidden=true}
-  catch(e){const t=$('csvbox');t.value=csv;t.hidden=false;t.select();$('msg').textContent='Cópia automática bloqueada: selecione e copie o texto abaixo.'}
+  const r=snap();entregar(nomeArq(r),csvDe(r),r.n);
 });
+$('hb').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.b){const r=(await dbAll()).find(x=>String(x.id)===b.dataset.b);if(r)entregar(nomeArq(r),csvDe(r),r.n);return}
+  if(b.dataset.x){if(b.textContent!=='Confirmar?'){b.textContent='Confirmar?';setTimeout(()=>{if(b.isConnected)b.textContent='Excluir'},4000);return}
+    await dbDel(+b.dataset.x);listar()}
+});
+for(const id of IDF)$(id).addEventListener('change',()=>{try{localStorage.setItem('sanick-ident',JSON.stringify(ident()))}catch(e){}});
+try{const v=JSON.parse(localStorage.getItem('sanick-ident')||'null');if(v){$('idSem').value=v.semente||'Soja';$('idLote').value=v.lote||'';$('idDos').value=v.dosador||'';$('idOp').value=v.operador||'';$('idObs').value=v.obs||''}}catch(e){}
+dbOpen().then(listar);
 $('bCon').addEventListener('click',async()=>{
-  if(!('serial' in navigator)){$('msg').textContent='Este navegador não tem Web Serial. Use Chrome ou Edge no computador.';return}
+  if(!('serial' in navigator)){$('msg').textContent='Este navegador não tem Web Serial. Use Chrome, Edge ou Opera no computador.';return}
   try{await navigator.serial.requestPort();$('msg').textContent='Porta escolhida. A leitura real entra quando o protocolo estiver definido.'}
-  catch(e){$('msg').textContent='Conexão indisponível nesta prévia. Na versão publicada funciona no Chrome ou Edge.'}
+  catch(e){$('msg').textContent='Conexão indisponível nesta prévia. Na versão publicada funciona no Chrome, Edge ou Opera.'}
 });
 setInterval(()=>{if(S.run)poll()},150);
 const ro=new ResizeObserver(()=>{drawHist();drawSer()});ro.observe($('hist'));ro.observe($('ser'));

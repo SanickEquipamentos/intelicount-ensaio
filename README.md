@@ -13,11 +13,12 @@ Página web da Sanick Equipamentos de Precisão para ensaios de contagem e de in
   - **Aceitáveis:** o que fica entre os dois limites
   - **Precisão:** CV dos intervalos aceitáveis
 - Histograma com eixo em × X_ref ou em ms, sequência dos últimos 300 intervalos e tabela de ensaios concluídos
-- Download do ensaio em **CSV** (separador `;`, pronto para o Excel)
+- Identificação de cada ensaio (semente, lote, dosador, operador, observações)
+- Ensaios salvos no próprio computador (armazenamento do navegador), com download de cada um em **CSV** (separador `;`, pronto para o Excel; cabeçalho com a identificação e o resumo)
 
 ## Como usar
 
-Abra a página no **Chrome ou Edge de desktop**. A versão atual fica em [`v1/`](v1/).
+Abra a página no computador pelo **Chrome, Edge ou Opera** (o Firefox 151+ também tem a interface serial, ainda não testada). A versão atual fica em [`v1/`](v1/).
 
 ## Arquitetura prevista
 
